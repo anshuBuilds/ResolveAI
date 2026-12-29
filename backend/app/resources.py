@@ -193,3 +193,84 @@ def resolve(id: int, data: Resolution, uid: User):
         return insert(
             c, "confirmed_resolutions", data.model_dump() | {"incident_id": id}
         )
+
+
+@router.get("/dashboard")
+def dashboard(uid: User):
+    incident_scope = (
+        " FROM incidents i JOIN projects p ON p.id=i.project_id WHERE p.user_id=:u"
+    )
+    run_scope = " FROM investigations r JOIN incidents i ON i.id=r.incident_id JOIN projects p ON p.id=i.project_id WHERE p.user_id=:u"
+    with engine.connect() as c:
+        return dict(
+            **one(
+                c,
+                "SELECT count(*) AS total,count(*) FILTER(WHERE i.status='Open') AS open"
+                + incident_scope,
+                u=uid,
+            ),
+            **one(
+                c,
+                "SELECT count(*) AS completed,avg(extract(epoch FROM r.finished_at-r.started_at)) AS duration"
+                + run_scope
+                + " AND r.status IN ('completed','partial')",
+                u=uid,
+            ),
+            severity=rows(
+                c,
+                "SELECT i.severity AS name,count(*) AS value"
+                + incident_scope
+                + " GROUP BY i.severity ORDER BY value DESC",
+                u=uid,
+            ),
+            services=rows(
+                c,
+                "SELECT i.service AS name,count(*) AS value"
+                + incident_scope
+                + " GROUP BY i.service ORDER BY value DESC LIMIT 5",
+                u=uid,
+            ),
+            trend=rows(
+                c,
+                """WITH counts AS (SELECT date(i.occurred_at) AS day,count(*) AS total"""
+                + incident_scope
+                + """ GROUP BY day)
+            SELECT to_char(current_date-n,'Mon DD') AS day,coalesce(total,0) AS total FROM generate_series(13,0,-1) AS n LEFT JOIN counts ON day=current_date-n ORDER BY n DESC""",
+                u=uid,
+            ),
+            recent=rows(
+                c,
+                "SELECT i.title,i.service,i.severity,r.status,r.created_at,r.id"
+                + run_scope
+                + " ORDER BY r.id DESC LIMIT 6",
+                u=uid,
+            ),
+        )
+
+
+@router.get("/investigations")
+def history(
+    uid: User,
+    project_id: int = 0,
+    q: str = "",
+    severity: str = "",
+    status: str = "",
+    limit: Limit = 20,
+    offset: Offset = 0,
+):
+    with engine.connect() as c:
+        return rows(
+            c,
+            """SELECT i.*,r.id AS run_id,r.status AS run_status,r.created_at AS investigated_at,d.diagnosis,d.resolution
+        FROM incidents i JOIN projects p ON p.id=i.project_id LEFT JOIN investigations r ON r.incident_id=i.id
+        LEFT JOIN confirmed_resolutions d ON d.incident_id=i.id WHERE p.user_id=:uid AND (:p=0 OR p.id=:p)
+        AND (i.title ILIKE :q OR i.service ILIKE :q) AND (:s='' OR i.severity=:s) AND (:status='' OR i.status=:status)
+        ORDER BY coalesce(r.created_at,i.created_at) DESC,i.id DESC LIMIT :limit OFFSET :offset""",
+            uid=uid,
+            p=project_id,
+            q=f"%{q}%",
+            s=severity,
+            status=status,
+            limit=limit,
+            offset=offset,
+        )

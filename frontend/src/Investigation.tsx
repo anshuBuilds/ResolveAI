@@ -313,7 +313,9 @@ export function Live() {
           <div key={e.id} className="event">
             <small>{new Date(e.created_at).toLocaleTimeString()}</small>
             {e.kind}
-            <p>{e.detail}</p>
+            <p>
+              {e.kind === "Tool executed" ? e.detail.split(" · ")[0] : e.detail}
+            </p>
           </div>
         ))}
       </aside>
@@ -367,7 +369,7 @@ export function Live() {
         {run.evidence.map((e) => (
           <button className="source" key={e.code} onClick={() => open(e.code)}>
             <strong>{e.code}</strong>
-            {e.source.name || e.source.text.slice(0, 96)}
+            {e.source.heading || e.source.name || e.source.text.slice(0, 96)}
           </button>
         ))}
       </aside>

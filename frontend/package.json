@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run src",
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "e2e": "playwright test"
   },
   "keywords": [],
   "author": "",

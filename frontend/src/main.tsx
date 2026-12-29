@@ -6,22 +6,11 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Activity } from "lucide-react";
 import { api, cache, useData, type Account } from "./api";
-import { Workspace } from "./Workspace";
+import { Workspace, Brand } from "./Workspace";
 import "@fontsource-variable/inter";
 import "./style.css";
 
-export function Brand() {
-  return (
-    <div className="brand">
-      <b>
-        <Activity />
-      </b>
-      ResolveAI
-    </div>
-  );
-}
 const schema = z.object({
   email: z.email(),
   password: z.string().min(10).max(128),
@@ -46,7 +35,6 @@ function App() {
               "/auth/" + (signup ? "register" : "login"),
               data,
             );
-            cache.clear();
             cache.setQueryData(["/auth/me"], me);
           } catch (e) {
             toast.error(String(e));
