@@ -42,3 +42,27 @@ jobs:
           npm ci
           npm run lint
           npm run build
+          npm test
+          npm audit --omit=dev --audit-level=high
+          npx playwright install --with-deps chromium
+      - name: Build and exercise Docker services
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 180
+          cd frontend
+          npm run e2e
+      - if: failure()
+        run: docker compose logs --tail 100
+      - if: always()
+        run: docker compose down
+  dependency-review:
+    if: github.event_name == 'pull_request' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
