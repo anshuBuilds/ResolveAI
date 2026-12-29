@@ -99,6 +99,7 @@ def investigate(uid, i, mode, record, check, metrics, strategy="agent"):
     metrics.update(steps=0, repeats=0, failed_tools=0, budget=False)
 
     def partial(reason):
+        metrics["fallback"] = True
         return offline(context, evidence, reason)
 
     for step in range(cfg.iterations):
@@ -203,9 +204,15 @@ def investigate(uid, i, mode, record, check, metrics, strategy="agent"):
         timeout = min(check(), cfg.tool_timeout)
         try:
             if mode == "live":
-                reserve(metrics, [context, evidence], 3000)
+                reserve(metrics, [context, evidence, attempts], 4200)
             report = bounded(
-                synthesize, timeout, context, evidence, mode, metrics, timeout
+                synthesize,
+                timeout,
+                context | {"tool_summaries": attempts},
+                evidence,
+                mode,
+                metrics,
+                timeout,
             )
             if metrics["failed_tools"]:
                 report.limitations.append(

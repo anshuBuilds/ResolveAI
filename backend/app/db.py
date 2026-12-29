@@ -1,6 +1,7 @@
 from typing import Literal
 
 from fastapi import HTTPException
+from pydantic import NonNegativeInt, PositiveInt
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import create_engine, text
 
@@ -16,25 +17,25 @@ class Settings(BaseSettings):
     openai_base_url: str = "https://api.openai.com/v1"
     model: str = "gpt-4.1-mini"
     embedding_model: str = "text-embedding-3-small"
-    dimensions: int = 1536
+    dimensions: PositiveInt = 1536
     github_token: str = ""
     github_repository: str = ""
     github_owner_id: int = 0
-    max_upload: int = 25 * 1024**2
-    max_entries: int = 100000
-    entry_length: int = 8192
-    parse_seconds: int = 30
-    chunk_size: int = 500
-    overlap: int = 75
-    top_k: int = 5
-    iterations: int = 8
-    max_tools: int = 12
-    deadline: int = 120
-    tool_timeout: int = 10
-    retries: int = 1
-    tokens: int = 32000
-    concurrency: int = 2
-    rate: int = 180
+    max_upload: PositiveInt = 25 * 1024**2
+    max_entries: PositiveInt = 100000
+    entry_length: PositiveInt = 8192
+    parse_seconds: PositiveInt = 30
+    chunk_size: PositiveInt = 500
+    overlap: NonNegativeInt = 75
+    top_k: PositiveInt = 5
+    iterations: PositiveInt = 8
+    max_tools: PositiveInt = 12
+    deadline: PositiveInt = 120
+    tool_timeout: PositiveInt = 10
+    retries: NonNegativeInt = 1
+    tokens: PositiveInt = 32000
+    concurrency: PositiveInt = 2
+    rate: PositiveInt = 180
     input_price: float = 0
     output_price: float = 0
     embedding_price: float = 0

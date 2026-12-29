@@ -68,6 +68,8 @@ def session(c, response, uid, email):
 def register(data: Credentials, response: Response):
     with engine.begin() as c:
         email = data.email.lower()
+        if cfg.mode == "demo" and email == "demo@example.org":
+            raise HTTPException(409, "Reserved for local seeding")
         uid = one(
             c,
             "INSERT INTO users(email,password_hash) VALUES (:e,:h) RETURNING id",

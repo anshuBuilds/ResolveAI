@@ -11,7 +11,7 @@ from .agent import investigate
 from .auth import User
 from .db import cfg, engine, one, owned, query, rows
 from .export import download
-from .reports import offline
+from .reports import offline, validate
 
 router = APIRouter(tags=["Investigations"])
 
@@ -113,6 +113,13 @@ def execute(run):
             f"Investigation interrupted ({type(exc).__name__}). Review sources and retry.",
         )
     with engine.begin() as c:
+        evidence = {
+            r["code"]: r["source"]
+            for r in rows(
+                c, "SELECT code,source FROM evidence WHERE investigation_id=:id", id=id
+            )
+        }
+        validate(report, evidence)
         if (
             one(c, "SELECT status FROM investigations WHERE id=:id FOR UPDATE", id=id)[
                 "status"
@@ -170,6 +177,7 @@ def process():
 @asynccontextmanager
 async def lifespan(app):
     with engine.begin() as c:
+        query(c, "UPDATE documents SET status='failed' WHERE status='processing'")
         for run in rows(
             c, "SELECT id FROM investigations WHERE status='running' FOR UPDATE"
         ):

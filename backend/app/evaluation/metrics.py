@@ -17,7 +17,7 @@ def ranking(actual, relevant, k):
 
 def grade(label, report, evidence, tools, log_ids, metrics, k):
     cause = report.probable_root_cause
-    diagnosis = cause.description if cause else "none"
+    diagnosis = cause.category if cause else "none"
     claims = (
         report.observations + report.alternative_hypotheses + ([cause] if cause else [])
     )
@@ -30,7 +30,7 @@ def grade(label, report, evidence, tools, log_ids, metrics, k):
     useful = set(label["useful"])
     failed = any(not t["ok"] for t in tools)
     valid = (
-        not metrics.get("invalid_responses")
+        not metrics.get("fallback")
         and not metrics["budget"]
         and not metrics.get("error")
         and bool(evidence)

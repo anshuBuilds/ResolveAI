@@ -77,6 +77,14 @@ def run_case(uid, case, pid, mode, strategy):
         metrics["error"] = type(error).__name__
         report = offline(i, {}, "Execution failed")
     metrics["latency_ms"] = round((time.perf_counter() - start) * 1000, 2)
+    if (
+        metrics.get("missing_usage")
+        or metrics.get("fallback")
+        or metrics.get("invalid_responses")
+        or metrics.get("failed_tools")
+    ):
+        metrics.pop("input", None)
+        metrics.pop("output", None)
     if metrics.get("input") is not None:
         metrics["cost"] = (
             metrics["input"] * cfg.input_price

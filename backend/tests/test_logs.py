@@ -31,3 +31,26 @@ def test_log_upload():
         == 422
     )
     assert len(c.get(path).json()["entries"]) == 2
+
+
+def test_formats_and_window():
+    c, _, i = setup_project()
+    path = f"incidents/{i}/logs"
+    for filename, data in [
+        (
+            "events.json",
+            b'[{"time":"2025-06-01T03:00:00Z","level":"WARN","msg":"test"}]',
+        ),
+        ("app.txt", b"arbitrary text"),
+        ("app.jsonl", b'{"level":"INFO","message":"ok"}'),
+    ]:
+        assert c.post(path, files={"file": (filename, data)}).status_code == 201
+    assert (
+        len(
+            c.get(
+                path, params={"level": "WARN", "start": "2025-06-01T00:00:00Z"}
+            ).json()["entries"]
+        )
+        == 1
+    )
+    assert not c.get(path, params={"start": "2026-01-01T00:00:00Z"}).json()["entries"]

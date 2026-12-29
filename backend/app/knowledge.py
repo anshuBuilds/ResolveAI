@@ -49,6 +49,8 @@ def embed(texts, mode, metrics=None):
     result = provider(cfg.tool_timeout).embeddings.create(
         input=texts, model=model, dimensions=dims
     )
+    if metrics is not None and not result.usage:
+        metrics["missing_usage"] = True
     if metrics is not None and result.usage:
         metrics["embeddings"] = metrics.get("embeddings", 0) + result.usage.total_tokens
     if len(result.data) != len(texts) or any(

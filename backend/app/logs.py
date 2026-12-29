@@ -19,7 +19,7 @@ DATE = re.compile(
 LEVEL = re.compile(r"\b(TRACE|DEBUG|INFO|WARN(?:ING)?|ERROR|FATAL|CRITICAL)\b", re.I)
 EXCEPTION = re.compile(r"\b(?:[\w$]+\.)*([A-Za-z]\w*(?:Error|Exception|Timeout))\b")
 SECRET = re.compile(
-    r"""(?i)(?:authorization|cookie|x-api-key|api[_-]?key|password|passwd|secret|(?:access[_-]?)?token|email|address|user(?:name)?|phone|full[_-]?name)["']?\s*[:=]\s*(?:bearer\s+|basic\s+)?(?:"[^"]*"|'[^']*'|[^\s,;]+)|(?:bearer|basic)\s+[\w.=/+-]+|[\w.+-]+@[\w.-]+\.[a-z]+|(?:sk-|gh[pousr]_|github_pat_|eyJ)[\w.-]{10,}|(?<=://)[^/:\s]+:[^/@\s]+@|\b(?:\d{1,3}\.){3}\d{1,3}\b|\b(?!\d{4}-\d\d-\d\d)(?:\d[ -]?){10,19}\b"""
+    r"""(?i)(?:authorization|cookie|x-api-key|api[_-]?key|password|passwd|secret|(?:access[_-]?)?token|email|address|user(?:name)?|phone|full[_-]?name)["']?\s*[:=]\s*(?:bearer\s+|basic\s+)?(?:"[^"]*"|'[^']*'|[^\s,;]+)|(?:bearer|basic)\s+[\w.=/+-]+|(?<![\w.+-])[\w.+-]{1,254}@[\w.-]+\.[a-z]+|(?:sk-|gh[pousr]_|github_pat_|eyJ)[\w.-]{10,}|(?<=://)[^/:\s]+:[^/@\s]+@|\b(?:\d{1,3}\.){3}\d{1,3}\b|\b(?!\d{4}-\d\d-\d\d)(?:\d[ -]?){10,19}\b"""
 )
 
 
@@ -94,7 +94,9 @@ def records(file, ext):
             continue
         if current and (
             line.startswith((" ", "\t", "Caused by:", "Traceback", "..."))
-            or (EXCEPTION.match(line) and not DATE.match(line))
+            or (
+                EXCEPTION.match(line) and ("Traceback" in current or "ERROR" in current)
+            )
         ):
             current = (current + "\n" + line)[: cfg.entry_length]
             continue
