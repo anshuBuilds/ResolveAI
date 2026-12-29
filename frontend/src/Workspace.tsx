@@ -1,3 +1,4 @@
+import { Knowledge } from "./Knowledge";
 import { NewRun, Live } from "./Investigation";
 import { Routes, Route } from "react-router-dom";
 import { api, cache, useData, type Account, type Project } from "./api";
@@ -7,6 +8,7 @@ export function Workspace({ user }: { user: Account }) {
   return (
     <main className="stack">
       <Routes>
+        <Route path="/knowledge" element={<Knowledge projects={data} />} />
         <Route path="/runs/:id" element={<Live />} />
         <Route path="/" element={<NewRun projects={data} />} />
       </Routes>
