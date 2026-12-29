@@ -1,0 +1,914 @@
+[
+  {
+    "id": "C023",
+    "app": 0,
+    "title": "Order requests stall at checkout",
+    "description": "Checkout latency climbed at lunchtime. Investigate recurring failures.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "HikariPool-1 Connection not available, request timed out after 30000ms"
+      ],
+      [
+        "ERROR",
+        "HikariPool-1 Connection not available, request timed out after 30000ms"
+      ]
+    ],
+    "severity": "High",
+    "sample": true,
+    "github": "G01"
+  },
+  {
+    "id": "C040",
+    "app": 1,
+    "title": "Card payments fail intermittently",
+    "description": "Customers see delayed confirmations after deployment. No duplicate charges reported.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "Payment gateway timeout after 5000ms on POST /charges"
+      ],
+      [
+        "WARN",
+        "Background job exceeded soft deadline"
+      ]
+    ],
+    "severity": "Critical",
+    "sample": true,
+    "github": "G01"
+  },
+  {
+    "id": "C057",
+    "app": 2,
+    "title": "Stock lookups return 503",
+    "description": "Availability queries fail for several stores, writes are healthy.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "Redis connection refused at cache:6379"
+      ]
+    ],
+    "severity": "Medium",
+    "sample": true,
+    "github": "G01"
+  },
+  {
+    "id": "C074",
+    "app": 0,
+    "title": "Order confirmations fail after release",
+    "description": "After deployment, confirmation requests return 500 while reads remain healthy.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "Incompatible payload at adapter.py missing field result"
+      ],
+      [
+        "ERROR",
+        "Incompatible payload at adapter.py missing field result"
+      ]
+    ],
+    "severity": "High",
+    "sample": true,
+    "github": "G01"
+  },
+  {
+    "id": "C091",
+    "app": 3,
+    "title": "Sign-in delays reported",
+    "description": "One customer reported a brief delay. Monitoring is inconclusive.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "Request ended without trace context"
+      ]
+    ],
+    "severity": "Low",
+    "sample": true,
+    "github": "G01"
+  },
+  {
+    "id": "C007",
+    "app": 3,
+    "title": "New sessions fail validation",
+    "description": "Sign-in stopped working on one issuer while existing sessions remain valid.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "JWT expired before validation"
+      ],
+      [
+        "WARN",
+        "Background job exceeded soft deadline"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C024",
+    "app": 2,
+    "title": "Warehouse reports stall",
+    "description": "Only large monthly reports exceed the SLA.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "slow query in stock_ledger duration=49201ms"
+      ],
+      [
+        "ERROR",
+        "slow query in stock_ledger duration=49201ms"
+      ]
+    ],
+    "severity": "Critical",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C041",
+    "app": 1,
+    "title": "Settlement jobs fail on startup",
+    "description": "New replicas fail health checks after configuration updates.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "Missing environment variable SETTLEMENT_URL"
+      ]
+    ],
+    "severity": "Medium",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C058",
+    "app": 0,
+    "title": "Import worker restarts repeatedly",
+    "description": "Large order imports die after several batches.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "java.lang.OutOfMemoryError Java heap space"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C075",
+    "app": 3,
+    "title": "Profile requests return errors",
+    "description": "Profiles without a display picture consistently fail.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "NullPointerException in ProfileMapper.java:52"
+      ],
+      [
+        "ERROR",
+        "NullPointerException in ProfileMapper.java:52"
+      ],
+      [
+        "WARN",
+        "Background job exceeded soft deadline"
+      ]
+    ],
+    "severity": "Low",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C092",
+    "app": 2,
+    "title": "Replication stops in one region",
+    "description": "Store replicas cannot synchronize with central inventory.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "No route to host while connecting to sync.internal"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C008",
+    "app": 0,
+    "title": "Writes fail during flash sale",
+    "description": "Parallel order updates fail and then succeed on retry.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "SQLSTATE 40P01 lock cycle on orders"
+      ]
+    ],
+    "severity": "Critical",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C025",
+    "app": 1,
+    "title": "Invoices unavailable",
+    "description": "Invoice lookup fails since the last upgrade.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "relation invoice_lines does not exist"
+      ],
+      [
+        "ERROR",
+        "relation invoice_lines does not exist"
+      ]
+    ],
+    "severity": "Medium",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C042",
+    "app": 2,
+    "title": "Partner sync throttled",
+    "description": "Large catalog syncs are rejected by a partner endpoint.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "HTTP 429 Retry-After 60"
+      ],
+      [
+        "WARN",
+        "Background job exceeded soft deadline"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C059",
+    "app": 0,
+    "title": "All order operations fail",
+    "description": "Reads and writes fail across regions at once.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "postgres connection refused at primary"
+      ]
+    ],
+    "severity": "Low",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C076",
+    "app": 1,
+    "title": "Account reconciliation is slow",
+    "description": "Settlement workers wait on resources again while CPU is low.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "QueuePool limit of size 8 overflow 4 reached"
+      ],
+      [
+        "ERROR",
+        "QueuePool limit of size 8 overflow 4 reached"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C093",
+    "app": 0,
+    "title": "Shipment creation fails",
+    "description": "Shipment operations hang waiting on a logistics partner.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "Vendor timeout on /shipments"
+      ]
+    ],
+    "severity": "Critical",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C009",
+    "app": 3,
+    "title": "Session persistence errors",
+    "description": "Login succeeds but sessions vanish before the next request.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "RedisConnectionException Redis unreachable on session write"
+      ],
+      [
+        "WARN",
+        "Background job exceeded soft deadline"
+      ]
+    ],
+    "severity": "Medium",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C026",
+    "app": 1,
+    "title": "Refund events discarded",
+    "description": "Refund callbacks begin failing after a deploy. Other webhooks are fine.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "schema mismatch after release: expected result in response"
+      ],
+      [
+        "ERROR",
+        "schema mismatch after release: expected result in response"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C043",
+    "app": 2,
+    "title": "Conflicting alerts on inventory path",
+    "description": "Cache and partner checks failed in the same minute with no shared trace.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "Redis connection refused at local cache"
+      ],
+      [
+        "ERROR",
+        "external API timed out waiting for partner"
+      ]
+    ],
+    "severity": "Low",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C060",
+    "app": 1,
+    "title": "Token exchange rejected",
+    "description": "Only callbacks signed by the secondary region fail to validate.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "Invalid signature in webhook verification"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C077",
+    "app": 0,
+    "title": "Audit page takes a minute",
+    "description": "Audit history requests repeatedly stop after 60 seconds.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "canceling statement due to statement timeout on audit_orders"
+      ],
+      [
+        "ERROR",
+        "canceling statement due to statement timeout on audit_orders"
+      ],
+      [
+        "WARN",
+        "Background job exceeded soft deadline"
+      ]
+    ],
+    "severity": "Critical",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C094",
+    "app": 3,
+    "title": "Secondary region cannot boot",
+    "description": "The latest release fails before serving requests in one region.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "Unresolved placeholder IDENTITY_DOMAIN"
+      ]
+    ],
+    "severity": "Medium",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C010",
+    "app": 2,
+    "title": "Catalog indexer disappears",
+    "description": "Indexing a full catalog terminates the job with no progress marker.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "MemoryError while allocating item cache"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C027",
+    "app": 1,
+    "title": "Discount calculation crashes",
+    "description": "Some checkouts with no coupon return a server error.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "AttributeError NoneType has no attribute amount"
+      ],
+      [
+        "ERROR",
+        "AttributeError NoneType has no attribute amount"
+      ]
+    ],
+    "severity": "Low",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C044",
+    "app": 0,
+    "title": "Receipt delivery fails",
+    "description": "Receipt requests fail before reaching the mail provider.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "UnknownHostException mail.internal"
+      ],
+      [
+        "WARN",
+        "Background job exceeded soft deadline"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C061",
+    "app": 2,
+    "title": "Reservation conflict under load",
+    "description": "Two warehouses update the same reservation concurrently.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "deadlock detected on reservation row"
+      ]
+    ],
+    "severity": "Critical",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C078",
+    "app": 3,
+    "title": "New account registration blocked",
+    "description": "Account writes fail after deploying a consent feature.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "undefined column consent_at in user_profile"
+      ],
+      [
+        "ERROR",
+        "undefined column consent_at in user_profile"
+      ]
+    ],
+    "severity": "Medium",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C095",
+    "app": 1,
+    "title": "Bank retries spike",
+    "description": "A retry storm starts when the batch window opens.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "Rate limit exceeded by merchant requests"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C011",
+    "app": 3,
+    "title": "Sessions unavailable during maintenance",
+    "description": "All user lookups fail after a failover event.",
+    "logs": [
+      [
+        "INFO",
+        "Health probe succeeded"
+      ],
+      [
+        "WARN",
+        "Metrics export delayed, retry scheduled"
+      ],
+      [
+        "ERROR",
+        "SQLSTATE 08006 connection terminated by server"
+      ],
+      [
+        "WARN",
+        "Background job exceeded soft deadline"
+      ]
+    ],
+    "severity": "Low",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C121",
+    "app": 0,
+    "title": "Checkout threads blocked",
+    "description": "Workers stopped progressing. Database is reachable.",
+    "logs": [
+      [
+        "INFO",
+        "Heartbeat acknowledged"
+      ],
+      [
+        "WARN",
+        "Scheduled job delayed"
+      ],
+      [
+        "ERROR",
+        "JDBC borrow wait=30s active=20 idle=0 max=20 waiting=37"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C122",
+    "app": 3,
+    "title": "Login errors on new nodes",
+    "description": "New tokens work on old nodes only.",
+    "logs": [
+      [
+        "INFO",
+        "Heartbeat acknowledged"
+      ],
+      [
+        "WARN",
+        "Scheduled job delayed"
+      ],
+      [
+        "ERROR",
+        "JWS validation failed: no public key matching kid in JWKS"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C123",
+    "app": 1,
+    "title": "File download abandoned",
+    "description": "Billing export cancellation reported. Another process generated an alert.",
+    "logs": [
+      [
+        "INFO",
+        "Heartbeat acknowledged"
+      ],
+      [
+        "WARN",
+        "Scheduled job delayed"
+      ],
+      [
+        "ERROR",
+        "housekeeping: Redis connection refused on optional metrics collector"
+      ],
+      [
+        "ERROR",
+        "billing: file stream closed by client"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C124",
+    "app": 2,
+    "title": "New version stopped importing",
+    "description": "Container is killed during compression.",
+    "logs": [
+      [
+        "INFO",
+        "Heartbeat acknowledged"
+      ],
+      [
+        "WARN",
+        "Scheduled job delayed"
+      ],
+      [
+        "ERROR",
+        "cgroup OOMKilled exit=137 resident=512MiB limit=512MiB"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C125",
+    "app": 0,
+    "title": "Delayed notifications",
+    "description": "Mailer cannot resolve destination after nameserver maintenance.",
+    "logs": [
+      [
+        "INFO",
+        "Heartbeat acknowledged"
+      ],
+      [
+        "WARN",
+        "Scheduled job delayed"
+      ],
+      [
+        "ERROR",
+        "getaddrinfo EAI_AGAIN smtp.internal"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  },
+  {
+    "id": "C126",
+    "app": 2,
+    "title": "Import intermittently hangs",
+    "description": "Two independent alerts appeared while importing. No trace links them.",
+    "logs": [
+      [
+        "INFO",
+        "Heartbeat acknowledged"
+      ],
+      [
+        "WARN",
+        "Scheduled job delayed"
+      ],
+      [
+        "ERROR",
+        "deadlock detected by warehouse spool"
+      ],
+      [
+        "ERROR",
+        "database system is down on standby"
+      ]
+    ],
+    "severity": "High",
+    "sample": false,
+    "github": "G01"
+  }
+]

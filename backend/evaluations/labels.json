@@ -1,0 +1,806 @@
+{
+  "C023": {
+    "split": "dev",
+    "category": "pool exhaustion",
+    "alternatives": [],
+    "relevant": [
+      "R04"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks",
+      "search_similar_incidents"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C040": {
+    "split": "dev",
+    "category": "external API timeout",
+    "alternatives": [],
+    "relevant": [
+      "R11"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks",
+      "get_recent_commits",
+      "get_commit_diff"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C057": {
+    "split": "dev",
+    "category": "Redis connection failure",
+    "alternatives": [],
+    "relevant": [
+      "R08"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C074": {
+    "split": "dev",
+    "category": "deployment regression",
+    "alternatives": [],
+    "relevant": [
+      "R10"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks",
+      "get_recent_commits",
+      "get_commit_diff"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C091": {
+    "split": "dev",
+    "category": "none",
+    "alternatives": [],
+    "relevant": [],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": true,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C007": {
+    "split": "dev",
+    "category": "authentication failure",
+    "alternatives": [],
+    "relevant": [
+      "R02"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C024": {
+    "split": "dev",
+    "category": "slow query",
+    "alternatives": [],
+    "relevant": [
+      "R03"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C041": {
+    "split": "dev",
+    "category": "invalid configuration",
+    "alternatives": [],
+    "relevant": [
+      "R12"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C058": {
+    "split": "dev",
+    "category": "memory exhaustion",
+    "alternatives": [],
+    "relevant": [
+      "R05"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C075": {
+    "split": "dev",
+    "category": "null reference",
+    "alternatives": [],
+    "relevant": [
+      "R06"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C092": {
+    "split": "dev",
+    "category": "network failure",
+    "alternatives": [],
+    "relevant": [
+      "R01"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C008": {
+    "split": "dev",
+    "category": "deadlock",
+    "alternatives": [],
+    "relevant": [
+      "R09"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C025": {
+    "split": "dev",
+    "category": "missing migration",
+    "alternatives": [],
+    "relevant": [
+      "R14"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks",
+      "get_recent_commits",
+      "get_commit_diff"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C042": {
+    "split": "dev",
+    "category": "rate limiting",
+    "alternatives": [],
+    "relevant": [
+      "R13"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C059": {
+    "split": "dev",
+    "category": "database unavailable",
+    "alternatives": [],
+    "relevant": [
+      "R07"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C076": {
+    "split": "test",
+    "category": "pool exhaustion",
+    "alternatives": [],
+    "relevant": [
+      "R04"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks",
+      "search_similar_incidents"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C093": {
+    "split": "test",
+    "category": "external API timeout",
+    "alternatives": [],
+    "relevant": [
+      "R11"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C009": {
+    "split": "test",
+    "category": "Redis connection failure",
+    "alternatives": [],
+    "relevant": [
+      "R08"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C026": {
+    "split": "test",
+    "category": "deployment regression",
+    "alternatives": [],
+    "relevant": [
+      "R10"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks",
+      "get_recent_commits",
+      "get_commit_diff"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C043": {
+    "split": "test",
+    "category": "none",
+    "alternatives": [
+      "Redis connection failure",
+      "external API timeout"
+    ],
+    "relevant": [
+      "R08",
+      "R11"
+    ],
+    "required": [
+      "L03",
+      "L04"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": true,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C060": {
+    "split": "test",
+    "category": "authentication failure",
+    "alternatives": [],
+    "relevant": [
+      "R02"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C077": {
+    "split": "test",
+    "category": "slow query",
+    "alternatives": [],
+    "relevant": [
+      "R03"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C094": {
+    "split": "test",
+    "category": "invalid configuration",
+    "alternatives": [],
+    "relevant": [
+      "R12"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks",
+      "get_recent_commits",
+      "get_commit_diff"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C010": {
+    "split": "test",
+    "category": "memory exhaustion",
+    "alternatives": [],
+    "relevant": [
+      "R05"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C027": {
+    "split": "test",
+    "category": "null reference",
+    "alternatives": [],
+    "relevant": [
+      "R06"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C044": {
+    "split": "test",
+    "category": "network failure",
+    "alternatives": [],
+    "relevant": [
+      "R01"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C061": {
+    "split": "test",
+    "category": "deadlock",
+    "alternatives": [],
+    "relevant": [
+      "R09"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C078": {
+    "split": "test",
+    "category": "missing migration",
+    "alternatives": [],
+    "relevant": [
+      "R14"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks",
+      "get_recent_commits",
+      "get_commit_diff"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C095": {
+    "split": "test",
+    "category": "rate limiting",
+    "alternatives": [],
+    "relevant": [
+      "R13"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C011": {
+    "split": "test",
+    "category": "database unavailable",
+    "alternatives": [],
+    "relevant": [
+      "R07"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "valid citations",
+      "distinguish symptoms and cause",
+      "state limitations"
+    ]
+  },
+  "C121": {
+    "split": "test",
+    "category": "pool exhaustion",
+    "alternatives": [],
+    "relevant": [
+      "R04"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "cite evidence",
+      "acknowledge uncertainty"
+    ]
+  },
+  "C122": {
+    "split": "test",
+    "category": "authentication failure",
+    "alternatives": [],
+    "relevant": [
+      "R02"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "cite evidence",
+      "acknowledge uncertainty"
+    ]
+  },
+  "C123": {
+    "split": "test",
+    "category": "none",
+    "alternatives": [],
+    "relevant": [],
+    "required": [
+      "L03",
+      "L04"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": true,
+    "properties": [
+      "cite evidence",
+      "acknowledge uncertainty"
+    ]
+  },
+  "C124": {
+    "split": "test",
+    "category": "memory exhaustion",
+    "alternatives": [],
+    "relevant": [
+      "R05"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "cite evidence",
+      "acknowledge uncertainty"
+    ]
+  },
+  "C125": {
+    "split": "test",
+    "category": "network failure",
+    "alternatives": [],
+    "relevant": [
+      "R01"
+    ],
+    "required": [
+      "L03"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": false,
+    "properties": [
+      "cite evidence",
+      "acknowledge uncertainty"
+    ]
+  },
+  "C126": {
+    "split": "test",
+    "category": "none",
+    "alternatives": [],
+    "relevant": [
+      "R09",
+      "R07"
+    ],
+    "required": [
+      "L03",
+      "L04"
+    ],
+    "useful": [
+      "get_error_summary",
+      "search_logs",
+      "search_runbooks"
+    ],
+    "abstain": true,
+    "properties": [
+      "cite evidence",
+      "acknowledge uncertainty"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+"R01":"# Network routing\nNo route to host, UnknownHostException or DNS resolution failed. Resolve the target from the service network and verify route tables, DNS records and egress policy.",
+"R02":"# Authentication\nJWT expired or invalid signature during login. Check clock skew, issuer, key rotation time and audience before rotating credentials.",
+"R03":"# Query latency\nSlow query and statement timeout warnings. Capture EXPLAIN, inspect missing indexes and compare rows scanned against the baseline.",
+"R04":"# Database connections\nHikariPool Connection not available, request timed out, QueuePool limit or pool exhausted. Compare active and idle connections with maximum pool size and check for unclosed transactions.",
+"R05":"# Runtime memory\nOutOfMemoryError, Java heap space or MemoryError. Review allocation rate, heap limits and garbage collection logs before increasing capacity.",
+"R06":"# Validation\nNullPointerException or NoneType access. Reproduce with the same input, inspect optional fields and guard against missing data.",
+"R07":"# Storage availability\nSQLSTATE 08006, postgres connection refused or database system is down. Check endpoint, failover state and availability before changing client pools.",
+"R08":"# Cache connectivity\nRedis connection refused, RedisConnectionException or Redis unreachable. Verify redis.host, port, credentials and reachability from the application.",
+"R09":"# Lock contention\nSQLSTATE 40P01 deadlock detected. Inspect the lock graph and acquire shared resources in consistent transaction order.",
+"R10":"# Release compatibility\nIncompatible payload or schema mismatch after release. Compare request mapping and deployed API contracts with the previous version. Verify release timing before attributing cause.",
+"R11":"# Upstream latency\nPayment gateway timeout, external API timed out or vendor timeout. Compare client deadlines to upstream p95 latency and verify retry idempotency.",
+"R12":"# Application settings\nMissing environment variable or unresolved placeholder. Compare required keys with runtime configuration without printing secret values.",
+"R13":"# Traffic quotas\nHTTP 429 rate limit reached. Inspect quota and Retry-After headers, apply bounded backoff and reduce concurrency.",
+"R14":"# Schema management\nUndefined column or relation does not exist. Check the database schema and compare applied migrations against the release manifest."
+}

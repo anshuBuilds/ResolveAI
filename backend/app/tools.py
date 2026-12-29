@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, Field
 
-from .db import cfg, engine, one, owned, query, rows
+from .db import cfg, engine, owned, query, rows
 from .github import github
 from .knowledge import retrieve
 from .logs import redact, search
@@ -182,11 +182,9 @@ def invoke(uid, i, mode, name, args, known, metrics, strategy="hybrid"):
         sha = args.sha if name == "get_commit_diff" else None
         if sha and not any(r.get("sha") == sha for r in known.values()):
             raise ValueError("Unlisted commit")
-        private = bool(
-            cfg.github_owner_email
-            and one(c, "SELECT email FROM users WHERE id=:u", u=uid)["email"]
-            == cfg.github_owner_email
-        )
+        private = uid == cfg.github_owner_id
+        if metrics.get("evaluation"):
+            mode = "demo"
         items = github(i, i["repository"] or p["repository"], mode, sha, private)
         return Result(
             evidence={

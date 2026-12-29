@@ -168,7 +168,7 @@ def investigate(uid, i, mode, record, check, metrics, strategy="agent"):
                 args,
                 evidence.copy(),
                 metrics,
-                "vector" if strategy == "vector" else "hybrid",
+                strategy if strategy in ("vector", "keyword") else "hybrid",
             ).model_dump(mode="json")
             new = result["evidence"]
             if name == "search_runbooks":

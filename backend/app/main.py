@@ -8,11 +8,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
-from . import auth, jobs, knowledge, logs, resources
+from . import auth, jobs, knowledge, logs, resources, samples
 from .db import cfg, engine, one
+from .evaluation import api as evaluations
 
 app = FastAPI(title="ResolveAI", version="1.0", lifespan=jobs.lifespan)
-for api in (knowledge, auth, resources, logs, jobs):
+for api in (evaluations, samples, knowledge, auth, resources, logs, jobs):
     app.include_router(api.router, prefix="/api/v1")
 
 counts = defaultdict(deque)
