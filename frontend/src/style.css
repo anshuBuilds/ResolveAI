@@ -642,3 +642,6 @@ label:focus-within.btn {
     max-width: 100%;
   }
 }
+td .cite {
+  white-space: nowrap;
+}

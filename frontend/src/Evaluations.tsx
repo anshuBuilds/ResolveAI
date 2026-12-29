@@ -7,6 +7,7 @@ import {
   YAxis,
   ResponsiveContainer,
   Tooltip,
+  Legend,
 } from "recharts";
 type Metrics = Record<string, number | null>;
 type Batch = {
@@ -48,7 +49,7 @@ function value(m: Metrics, key: string) {
     ? "—"
     : labels.includes(key)
       ? (n * 100).toFixed(1) + "%"
-      : Number(n.toFixed(6));
+      : Number(n.toFixed(key === "cost" ? 6 : 2));
 }
 export function Evaluations() {
   const { data: runs, error } = useData<Batch[]>("/evaluations");
@@ -71,6 +72,9 @@ export function Evaluations() {
     (r) =>
       r.mode === run.mode &&
       JSON.stringify(r.config.ids) === JSON.stringify(run.config.ids) &&
+      r.config.model === run.config.model &&
+      r.config.embedding === run.config.embedding &&
+      r.config.prompt === run.config.prompt &&
       r.config.dataset === run.config.dataset &&
       r.config.top_k === run.config.top_k,
   );
@@ -108,6 +112,7 @@ export function Evaluations() {
             <XAxis dataKey="name" />
             <YAxis domain={[0, 1]} />
             <Tooltip />
+            <Legend iconType="circle" iconSize={9} />
             <Bar name="Accuracy" dataKey="accuracy" fill="#6265e4" radius={4} />
             <Bar name="Recall" dataKey="recall" fill="#23b6a0" radius={4} />
           </BarChart>
