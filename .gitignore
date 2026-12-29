@@ -12,3 +12,10 @@ __pycache__/
 .coverage
 *.log
 *.sqlite3
+node_modules/
+dist/
+*.tsbuildinfo
+.ruff_cache/
+test-results/
+playwright-report/
+evaluations/reports/
