@@ -165,7 +165,16 @@ def upload(id: int, file: UploadFile, uid: User):
 
 
 def search(
-    c, i, q="", level="", exception="", start=None, end=None, limit=50, offset=0
+    c,
+    i,
+    q="",
+    level="",
+    exception="",
+    start=None,
+    end=None,
+    limit=50,
+    offset=0,
+    undated=False,
 ):
     where = """ FROM log_entries WHERE incident_id=:id AND (:level='' OR level=:level) AND (:exception='' OR exception=:exception)
     AND (:q='' OR message ILIKE :like OR stack ILIKE :like OR trace_id=:q OR correlation_id=:q)"""
@@ -178,6 +187,8 @@ def search(
         limit=limit,
         offset=offset,
     )
+    if undated:
+        where += " AND timestamp IS NULL"
     for key, op, value in (("start", ">=", start), ("end", "<=", end)):
         if value:
             where += f" AND timestamp {op} :{key}"

@@ -1,31 +1,219 @@
-from datetime import timedelta
+import json
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor
 
-from .db import cfg, engine, owned
-from .logs import redact, search
-from .reports import synthesize
+from .db import cfg
+from .logs import redact
+from .reports import SYSTEM, offline, provider, synthesize, usage
+from .tools import definitions, invoke, registry
+
+pool = ThreadPoolExecutor(max_workers=cfg.concurrency * 2, thread_name_prefix="bounded")
 
 
-def investigate(uid, i, mode, record, check, metrics):
-    with engine.connect() as c:
-        owned(c, uid, "incident", i["id"])
-        window = timedelta(minutes=i["window_minutes"])
-        logs = search(
-            c,
-            i,
-            start=i["occurred_at"] - window,
-            end=i["occurred_at"] + window,
-            limit=10,
+def bounded(fn, timeout, *args):
+    future = pool.submit(fn, *args)
+    try:
+        return future.result(timeout=timeout)
+    finally:
+        future.cancel()
+
+
+def demo_select(context, evidence, attempts):
+    desc = context["title"] + " " + context["description"]
+    samples = [s["text"] for key, s in evidence.items() if key.startswith("LOG-")]
+    query = (desc + " " + " ".join(samples))[:450]
+    if "get_error_summary" not in attempts:
+        return "get_error_summary", {}
+    if (not samples or "trace" in desc.lower()) and "search_logs" not in attempts:
+        return "search_logs", {}
+    if re.search(r"release|deploy|regression|upgrade", desc, re.I):
+        if "get_recent_commits" not in attempts:
+            return "get_recent_commits", {}
+        sha = next((s["sha"] for s in evidence.values() if s.get("sha")), None)
+        if sha and "get_commit_diff" not in attempts:
+            return "get_commit_diff", {"sha": sha}
+    if samples and "search_runbooks" not in attempts:
+        return "search_runbooks", {"query": query}
+    if (
+        not samples or re.search(r"again|recurr|similar", desc, re.I)
+    ) and "search_similar_incidents" not in attempts:
+        return "search_similar_incidents", {"query": query}
+    return None
+
+
+def live_select(context, evidence, attempts, metrics, timeout):
+    messages = [
+        {
+            "role": "system",
+            "content": SYSTEM
+            + " Select one useful tool. Return no calls to finish when ready or out of leads.",
+        },
+        {
+            "role": "user",
+            "content": json.dumps(
+                [context, attempts, {k: v["text"][:280] for k, v in evidence.items()}]
+            ),
+        },
+    ]
+    reserve(metrics, messages + [definitions], 300)
+    response = provider(timeout).chat.completions.create(
+        model=cfg.model,
+        messages=messages,
+        tools=definitions,
+        parallel_tool_calls=False,
+        max_completion_tokens=300,
+    )
+    usage(response, metrics)
+    calls = response.choices[0].message.tool_calls
+    if calls:
+        call = calls[0].function
+        return call.name, json.loads(call.arguments)
+
+
+def reserve(metrics, data, output):
+    # Charge an upper estimate for prompt bytes, protocol and completion before calling.
+    size = len(json.dumps(data, default=str).encode()) + output + 512
+    if metrics.get("reserved", 0) + size > cfg.tokens:
+        metrics["budget"] = True
+        raise ValueError("Token limit")
+    metrics["reserved"] = metrics.get("reserved", 0) + size
+
+
+def investigate(uid, i, mode, record, check, metrics, strategy="agent"):
+    context = {
+        k: redact(i[k])
+        for k in (
+            "title",
+            "description",
+            "service",
+            "environment",
+            "severity",
+            "occurred_at",
+            "window_minutes",
         )
-        if not logs["entries"]:
-            logs = search(c, i, limit=10)
-    evidence = {
-        f"LOG-{r['id']}": dict(
-            text=r["message"][:500], level=r["level"], timestamp=r["timestamp"]
-        )
-        for r in logs["entries"]
     }
-    record("Evidence collected", str(len(evidence)), evidence)
-    check()
-    return synthesize(
-        {k: redact(v) for k, v in i.items()}, evidence, mode, metrics, cfg.tool_timeout
+    evidence = {}
+    attempts = {}
+    seen = set()
+    metrics.update(steps=0, repeats=0, failed_tools=0, budget=False)
+
+    def partial(reason):
+        return offline(context, evidence, reason)
+
+    for step in range(cfg.iterations):
+        remaining = check()
+        timeout = min(remaining, cfg.tool_timeout)
+        try:
+            if strategy != "agent":
+                if step == 0:
+                    selection = ("get_error_summary", {})
+                elif step == 1 and strategy != "baseline":
+                    selection = (
+                        "search_runbooks",
+                        {
+                            "query": (
+                                context["description"]
+                                + " "
+                                + " ".join(s["text"] for s in evidence.values())
+                            )[:480]
+                        },
+                    )
+                else:
+                    break
+            elif mode == "demo":
+                selection = demo_select(context, evidence, attempts)
+            else:
+                selection = bounded(
+                    live_select, timeout, context, evidence, attempts, metrics, timeout
+                )
+        except Exception:
+            if metrics["budget"] or step >= cfg.retries:
+                return partial("Provider selection failed or budget reached.")
+            continue
+        if not selection:
+            break
+        name, raw = selection
+        if metrics["steps"] >= cfg.max_tools:
+            metrics["budget"] = True
+            return partial("Tool budget reached.")
+        started = time.monotonic()
+        args_json = "{}"
+        result = {}
+        metrics["steps"] += 1
+        ok = False
+        try:
+            model, purpose = registry[name]
+            args = model.model_validate(raw)
+            args_json = json.dumps(
+                {
+                    k: redact(v) if isinstance(v, str) else v
+                    for k, v in args.model_dump(mode="json").items()
+                },
+                sort_keys=True,
+            )
+            signature = (name, args_json)
+            if signature in seen:
+                metrics["repeats"] += 1
+                raise ValueError("Repeated tool")
+            seen.add(signature)
+            record("Tool selected", name + " · " + purpose)
+            result = bounded(
+                invoke,
+                min(check(), cfg.tool_timeout),
+                uid,
+                i,
+                mode,
+                name,
+                args,
+                evidence.copy(),
+                metrics,
+                "vector" if strategy == "vector" else "hybrid",
+            ).model_dump(mode="json")
+            new = result["evidence"]
+            if name == "search_runbooks":
+                record("Retrieval completed", result["summary"])
+            record("Evidence collected", ", ".join(new) or "No matches", new)
+            evidence.update(new)
+            ok = True
+        except Exception as exc:
+            metrics["failed_tools"] += 1
+            result = {"summary": type(exc).__name__}
+        name = name if name in registry else "unknown"
+        attempts[name] = result["summary"][:240]
+        record(
+            "Tool executed" if ok else "Tool failed",
+            name + " · " + attempts[name],
+            tool=dict(
+                name=name,
+                args=args_json,
+                ok=ok,
+                ms=round((time.monotonic() - started) * 1000),
+                result=json.dumps(result),
+            ),
+        )
+        if metrics["repeats"] > cfg.retries:
+            return partial("Repeated tool calls stopped.")
+    else:
+        metrics["budget"] = True
+        return partial("Iteration budget reached.")
+    if not evidence:
+        return partial("No usable evidence collected.")
+    for _ in range(cfg.retries + 1):
+        timeout = min(check(), cfg.tool_timeout)
+        try:
+            if mode == "live":
+                reserve(metrics, [context, evidence], 3000)
+            report = bounded(
+                synthesize, timeout, context, evidence, mode, metrics, timeout
+            )
+            if metrics["failed_tools"]:
+                report.limitations.append(
+                    "Some tool calls failed. Review the timeline."
+                )
+            return report
+        except Exception:
+            metrics["invalid_responses"] = metrics.get("invalid_responses", 0) + 1
+    return partial(
+        "Report generation failed validation or exceeded the provider budget."
     )

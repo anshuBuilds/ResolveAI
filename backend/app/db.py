@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     dimensions: int = 1536
     github_token: str = ""
     github_repository: str = ""
+    github_owner_email: str = ""
     max_upload: int = 25 * 1024**2
     max_entries: int = 100000
     entry_length: int = 8192

@@ -3,3 +3,4 @@
 - Phase 1. Compose database healthy, Alembic upgrade and ownership/session integration test passed on pgvector. React production build passed. Added CI foundation. Next is the persisted log-to-report flow.
 - Phase 2. Four PostgreSQL tests passing including upload rollback, grouping, duplicate start, saved evidence, report and cancellation. Frontend builds. Live credentials unavailable. Next is document retrieval.
 - Phase 3. Six tests passing including pgvector cosine, full text, fusion, project isolation, replacement and deletion. Added comparison playground. Next is the bounded agent.
+- Phase 4. Eight tests pass. Added typed tools, provider-selected investigation, bounded execution and fixture/live GitHub clients. Live services remain unverified. Next is synthetic evaluation.
