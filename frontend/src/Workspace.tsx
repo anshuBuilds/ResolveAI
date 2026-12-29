@@ -1,9 +1,15 @@
+import { NewRun, Live } from "./Investigation";
+import { Routes, Route } from "react-router-dom";
 import { api, cache, useData, type Account, type Project } from "./api";
 import { toast } from "sonner";
 export function Workspace({ user }: { user: Account }) {
   const { data = [] } = useData<Project[]>("/projects");
   return (
     <main className="stack">
+      <Routes>
+        <Route path="/runs/:id" element={<Live />} />
+        <Route path="/" element={<NewRun projects={data} />} />
+      </Routes>
       <h1>Projects · {user.mode}</h1>
       {data.map((p) => (
         <div key={p.id}>{p.name}</div>
