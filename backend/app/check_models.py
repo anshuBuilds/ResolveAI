@@ -32,7 +32,7 @@ def check_embeddings():
 
 
 def check_tools():
-    call = live_select(INCIDENT, {}, {}, {}, cfg.tool_timeout)
+    call = live_select(INCIDENT, {}, {}, {}, cfg.chat_timeout)
     if not call:
         raise ValueError("No tool selected")
     name, args = call
@@ -41,7 +41,7 @@ def check_tools():
 
 
 def check_report():
-    report = synthesize(INCIDENT, SOURCES, "live", {}, cfg.tool_timeout)
+    report = synthesize(INCIDENT, SOURCES, "live", {}, cfg.chat_timeout)
     if not any("LOG-1" in claim.evidence_ids for claim in report.observations):
         raise ValueError("Expected an observation citing the supplied log")
     return "validated report with LOG-1 citation"
@@ -56,6 +56,15 @@ def check(live=False):
         f"Chat: {cfg.model} | Embeddings: {cfg.embedding_model} | Dimensions: {cfg.dimensions}"
     )
     parsed = urlsplit(cfg.openai_base_url)
+    separate = bool(cfg.embedding_api_key or cfg.embedding_base_url)
+    embedding_url = urlsplit(cfg.embedding_base_url)
+    if separate and not (
+        cfg.embedding_api_key.strip()
+        and embedding_url.hostname
+        and embedding_url.scheme in ("http", "https")
+    ):
+        print("No calls made. Check EMBEDDING_API_KEY and EMBEDDING_BASE_URL.")
+        return 2
     valid = bool(
         cfg.mode == "live"
         and cfg.openai_api_key.strip()
@@ -70,9 +79,8 @@ def check(live=False):
         )
         return 2
     if not live:
-        print(
-            "Configuration only. No requests sent. Both models use the same endpoint and key."
-        )
+        print("Configuration only. No requests sent.")
+        print("Separate embedding provider." if separate else "Shared provider.")
         return 0
 
     failed = False

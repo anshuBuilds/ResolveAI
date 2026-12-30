@@ -15,7 +15,7 @@ def test_budget_and_timeout(monkeypatch):
     monkeypatch.setattr(cfg, "tokens", 16)
     metrics = {}
     with pytest.raises(ValueError):
-        agent.reserve(metrics, ["input"], 10)
+        agent.reserve(metrics, agent.estimate(["input"], 10))
     assert metrics["budget"]
     with pytest.raises(TimeoutError):
         agent.bounded(time.sleep, 0.001, 0.02)
@@ -90,6 +90,7 @@ def test_live_adapter_double(monkeypatch):
             usage=SimpleNamespace(prompt_tokens=50, completion_tokens=7),
             choices=[
                 SimpleNamespace(
+                    finish_reason="tool_calls",
                     message=SimpleNamespace(
                         tool_calls=[
                             SimpleNamespace(
@@ -98,7 +99,7 @@ def test_live_adapter_double(monkeypatch):
                                 )
                             )
                         ]
-                    )
+                    ),
                 )
             ],
         )

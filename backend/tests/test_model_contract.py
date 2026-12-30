@@ -47,7 +47,7 @@ def endpoint(monkeypatch):
                         calls.append(("tools", body["model"]))
                         if "LOG-" not in user:
                             name, args = "get_error_summary", {}
-                        elif "DOC-" not in user:
+                        elif "DOC-" not in user and "search_runbooks" not in user:
                             name, args = "search_runbooks", {"query": "HikariPool"}
                         else:
                             name = None
@@ -92,6 +92,26 @@ def endpoint(monkeypatch):
                             limitations=[],
                         )
                         message["content"] = json.dumps(report)
+                    stage = (
+                        "report"
+                        if "tools" not in body
+                        else ("finish" if "DOC-" in user else "selection")
+                    )
+                    if settings.get("truncate") == stage:
+                        message = {
+                            "role": "assistant",
+                            "content": "sensitive-provider-response",
+                        }
+                        truncated = True
+                    else:
+                        truncated = False
+                    settings.setdefault("limits", []).append(
+                        body["max_completion_tokens"]
+                    )
+                    if "tools" in body:
+                        settings.setdefault("menus", []).append(
+                            [t["function"]["name"] for t in body["tools"]]
+                        )
                     response = {
                         "id": "completion",
                         "model": body["model"],
@@ -101,7 +121,9 @@ def endpoint(monkeypatch):
                             {
                                 "index": 0,
                                 "message": message,
-                                "finish_reason": "tool_calls"
+                                "finish_reason": "length"
+                                if truncated
+                                else "tool_calls"
                                 if message.get("tool_calls")
                                 else "stop",
                             }
@@ -127,6 +149,8 @@ def endpoint(monkeypatch):
         monkeypatch.setenv("no_proxy", "127.0.0.1")
         for field, value in dict(
             mode="live",
+            embedding_api_key="",
+            embedding_base_url="",
             model="mock-meta",
             embedding_model="mock-embedding",
             dimensions=3,
@@ -167,8 +191,10 @@ def test_opt_in_and_provider_errors(endpoint, capsys, monkeypatch):
     )
 
 
-def test_live_pipeline_against_local_endpoint(endpoint):
-    calls, _ = endpoint
+@pytest.mark.parametrize("truncate", [None, "finish"])
+def test_live_pipeline_against_local_endpoint(endpoint, truncate):
+    calls, settings = endpoint
+    settings["truncate"] = truncate
     client, project, incident = setup_project()
     doc = client.post(
         f"projects/{project}/documents",
@@ -192,6 +218,11 @@ def test_live_pipeline_against_local_endpoint(endpoint):
         calls,
     )
     assert result["mode"] == "live"
+    if truncate:
+        assert "Tool selection stopped early" in result["report"]["limitations"][0]
+    assert settings["limits"] == [cfg.selection_tokens] * 3 + [cfg.report_tokens]
+    assert "get_error_summary" in settings["menus"][0]
+    assert "get_error_summary" not in settings["menus"][1]
     assert [t["name"] for t in result["tools"]] == [
         "get_error_summary",
         "search_runbooks",
@@ -209,3 +240,29 @@ def test_live_pipeline_against_local_endpoint(endpoint):
         "tools",
         "report",
     ]
+
+
+@pytest.mark.parametrize("stage", ["selection", "report"])
+def test_truncation_is_visible_and_safe(endpoint, stage, monkeypatch):
+    _, settings = endpoint
+    settings["truncate"] = stage
+    monkeypatch.setattr(cfg, "retries", 0)
+    client, _, incident = setup_project()
+    client.post(
+        f"incidents/{incident}/logs",
+        files={"file": ("a.log", b"ERROR HikariPool timeout")},
+    )
+    run = client.post(f"incidents/{incident}/investigations", json={}).json()
+    assert process()
+    result = client.get(f"investigations/{run['id']}").json()
+    assert result["status"] == "partial"
+    assert result["metrics"]["fallback"]
+    assert "Model output token limit reached" in result["report"]["limitations"][0]
+    assert "sensitive-provider-response" not in json.dumps(result)
+
+
+def test_missing_embedding_setting_blocks_probe(endpoint, monkeypatch):
+    calls, _ = endpoint
+    monkeypatch.setattr(cfg, "embedding_base_url", "https://example.org")
+    assert check(True) == 2
+    assert not calls

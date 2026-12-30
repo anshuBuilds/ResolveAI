@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     openai_base_url: str = "https://api.openai.com/v1"
     model: str = "gpt-4.1-mini"
     embedding_model: str = "text-embedding-3-small"
+    embedding_api_key: str = ""
+    embedding_base_url: str = ""
     dimensions: PositiveInt = 1536
     github_token: str = ""
     github_repository: str = ""
@@ -32,6 +34,9 @@ class Settings(BaseSettings):
     max_tools: PositiveInt = 12
     deadline: PositiveInt = 120
     tool_timeout: PositiveInt = 10
+    chat_timeout: PositiveInt = 45
+    selection_tokens: PositiveInt = 1600
+    report_tokens: PositiveInt = 6144
     retries: NonNegativeInt = 1
     tokens: PositiveInt = 32000
     concurrency: PositiveInt = 2

@@ -69,7 +69,7 @@ The offline diagnosis rules matched 31 of 36 categories under every strategy. Th
 
 ## Live configuration and limits
 
-Set `MODE=live`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `MODEL`, `EMBEDDING_MODEL` and `DIMENSIONS` in the server environment. The provider must support native tools, Chat Completions structured output and embedding dimensions. Recreate the API and reindex documents after changing profiles. Configure GitHub with `owner/repository` on the project. See [security](docs/security.md) before enabling private access.
+Set `MODE=live`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `MODEL`, `EMBEDDING_MODEL` and `DIMENSIONS` in the server environment. The chat provider must support native tools and Chat Completions structured output. For a separate embedding provider, set both `EMBEDDING_BASE_URL` and `EMBEDDING_API_KEY`; leave both blank to use the chat provider. The embedding provider must support embedding dimensions. Recreate the API and reindex documents after changing profiles. Configure GitHub with `owner/repository` on the project. See [security](docs/security.md) before enabling private access.
 
 This MVP uses one API process, best-effort redaction, bounded uploads and exact vector search. Text extraction has no OCR. The built-in PDF font has limited Unicode coverage. Live integrations require independent verification. Priorities for a larger deployment include a durable external worker, stronger data-loss prevention, scalable vector indexing and broader human-graded evaluations.
 

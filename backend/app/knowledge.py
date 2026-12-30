@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, UploadFile
+from openai import OpenAI
 from pydantic import Field
 from pypdf import PdfReader
 
@@ -18,6 +19,19 @@ from .reports import provider
 from .resources import Limit, Offset, Strict
 
 router = APIRouter(tags=["Knowledge"])
+
+
+def embedding_provider(timeout):
+    if not cfg.embedding_api_key and not cfg.embedding_base_url:
+        return provider(timeout)
+    if not cfg.embedding_api_key or not cfg.embedding_base_url:
+        raise ValueError("Set both EMBEDDING_API_KEY and EMBEDDING_BASE_URL")
+    return OpenAI(
+        api_key=cfg.embedding_api_key,
+        base_url=cfg.embedding_base_url,
+        timeout=timeout,
+        max_retries=0,
+    )
 
 
 def profile(mode):
@@ -46,7 +60,7 @@ def embed(texts, mode, metrics=None):
                 raise ValueError("Empty embedding")
             vectors.append([n / length for n in v])
         return vectors
-    result = provider(cfg.tool_timeout).embeddings.create(
+    result = embedding_provider(cfg.tool_timeout).embeddings.create(
         input=texts, model=model, dimensions=dims
     )
     if metrics is not None and not result.usage:

@@ -3,9 +3,12 @@ import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+from openai import APIStatusError, APITimeoutError, LengthFinishReasonError
+from pydantic import ValidationError
+
 from .db import cfg
 from .logs import redact
-from .reports import SYSTEM, offline, provider, synthesize, usage
+from .reports import SYSTEM, Report, offline, provider, synthesize, usage
 from .tools import definitions, invoke, registry
 
 pool = ThreadPoolExecutor(max_workers=cfg.concurrency * 2, thread_name_prefix="bounded")
@@ -43,37 +46,97 @@ def demo_select(context, evidence, attempts):
 
 
 def live_select(context, evidence, attempts, metrics, timeout):
+    available = [
+        tool
+        for tool in definitions
+        if tool["function"]["name"] not in attempts
+        or tool["function"]["parameters"]["properties"]
+    ]
+    hint = ""
+    if not attempts:
+        hint = " Prefer get_error_summary first."
+    elif (
+        any(k.startswith("LOG-") for k in evidence)
+        and "search_runbooks" not in attempts
+    ):
+        hint = " Check search_runbooks for the observed error."
     messages = [
         {
             "role": "system",
             "content": SYSTEM
-            + " Select one useful tool. Return no calls to finish when ready or out of leads.",
+            + " Select one useful tool. Do not repeat calls. Return no calls when evidence suffices or leads are exhausted."
+            + hint,
         },
         {
             "role": "user",
             "content": json.dumps(
-                [context, attempts, {k: v["text"][:280] for k, v in evidence.items()}]
+                {
+                    "incident": context,
+                    "previous_tool_results": attempts,
+                    "evidence": {k: v["text"][:280] for k, v in evidence.items()},
+                }
             ),
         },
     ]
-    reserve(metrics, messages + [definitions], 300)
+    selection_cost = estimate(messages + [available], cfg.selection_tokens)
+    if (
+        evidence
+        and metrics.get("reserved", 0)
+        + selection_cost
+        + report_cost(context, evidence, attempts)
+        > cfg.tokens
+    ):
+        return None
+    reserve(metrics, selection_cost)
     response = provider(timeout).chat.completions.create(
         model=cfg.model,
         messages=messages,
-        tools=definitions,
+        tools=available,
         parallel_tool_calls=False,
-        max_completion_tokens=300,
+        max_completion_tokens=cfg.selection_tokens,
     )
     usage(response, metrics)
+    if response.choices[0].finish_reason == "length":
+        raise LengthFinishReasonError(completion=response)
     calls = response.choices[0].message.tool_calls
     if calls:
         call = calls[0].function
         return call.name, json.loads(call.arguments)
 
 
-def reserve(metrics, data, output):
+def failure_reason(exc, metrics):
+    # Never persist provider bodies, prompts or validation inputs.
+    if metrics["budget"]:
+        return "Investigation token budget reached."
+    if isinstance(exc, LengthFinishReasonError):
+        return "Model output token limit reached."
+    if isinstance(exc, (TimeoutError, APITimeoutError)):
+        return "Model request timed out."
+    if isinstance(exc, APIStatusError):
+        return f"Provider returned HTTP {exc.status_code}."
+    if isinstance(exc, ValidationError):
+        return "Model response failed schema validation."
+    if isinstance(exc, ValueError) and str(exc) in (
+        "Unknown citation",
+        "Abstention requires low confidence",
+    ):
+        return str(exc) + "."
+    return "Model request or response validation failed."
+
+
+def estimate(data, output):
     # Charge an upper estimate for prompt bytes, protocol and completion before calling.
-    size = len(json.dumps(data, default=str).encode()) + output + 512
+    return len(json.dumps(data, default=str).encode()) + output + 512
+
+
+def report_cost(context, evidence, attempts):
+    return estimate(
+        [SYSTEM, Report.model_json_schema(), context, evidence, attempts],
+        cfg.report_tokens,
+    )
+
+
+def reserve(metrics, size):
     if metrics.get("reserved", 0) + size > cfg.tokens:
         metrics["budget"] = True
         raise ValueError("Token limit")
@@ -96,6 +159,7 @@ def investigate(uid, i, mode, record, check, metrics, strategy="agent"):
     evidence = {}
     attempts = {}
     seen = set()
+    selection_warning = None
     metrics.update(steps=0, repeats=0, failed_tools=0, budget=False)
 
     def partial(reason):
@@ -104,7 +168,7 @@ def investigate(uid, i, mode, record, check, metrics, strategy="agent"):
 
     for step in range(cfg.iterations):
         remaining = check()
-        timeout = min(remaining, cfg.tool_timeout)
+        timeout = min(remaining, cfg.chat_timeout)
         try:
             if strategy != "agent":
                 if step == 0:
@@ -128,9 +192,14 @@ def investigate(uid, i, mode, record, check, metrics, strategy="agent"):
                 selection = bounded(
                     live_select, timeout, context, evidence, attempts, metrics, timeout
                 )
-        except Exception:
+        except Exception as exc:
+            reason = failure_reason(exc, metrics)
+            record("Tool selection failed", reason)
+            if evidence and isinstance(exc, LengthFinishReasonError):
+                selection_warning = "Tool selection stopped early. " + reason
+                break
             if metrics["budget"] or step >= cfg.retries:
-                return partial("Provider selection failed or budget reached.")
+                return partial("Tool selection failed. " + reason)
             continue
         if not selection:
             break
@@ -201,10 +270,10 @@ def investigate(uid, i, mode, record, check, metrics, strategy="agent"):
     if not evidence:
         return partial("No usable evidence collected.")
     for _ in range(cfg.retries + 1):
-        timeout = min(check(), cfg.tool_timeout)
+        timeout = min(check(), cfg.chat_timeout)
         try:
             if mode == "live":
-                reserve(metrics, [context, evidence, attempts], 4200)
+                reserve(metrics, report_cost(context, evidence, attempts))
             report = bounded(
                 synthesize,
                 timeout,
@@ -214,13 +283,17 @@ def investigate(uid, i, mode, record, check, metrics, strategy="agent"):
                 metrics,
                 timeout,
             )
+            if selection_warning:
+                report.limitations.append(selection_warning)
             if metrics["failed_tools"]:
                 report.limitations.append(
                     "Some tool calls failed. Review the timeline."
                 )
             return report
-        except Exception:
+        except Exception as exc:
+            reason = failure_reason(exc, metrics)
+            record("Report generation failed", reason)
+            if metrics["budget"]:
+                break
             metrics["invalid_responses"] = metrics.get("invalid_responses", 0) + 1
-    return partial(
-        "Report generation failed validation or exceeded the provider budget."
-    )
+    return partial("Report generation failed. " + reason)

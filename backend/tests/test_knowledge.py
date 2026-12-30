@@ -1,5 +1,7 @@
+import pytest
 from test_core import account, setup_project
 
+from app import knowledge
 from app.knowledge import chunks, rrf
 
 
@@ -41,3 +43,28 @@ def test_documents():
     assert not search("keyword")
     assert client.delete(url).status_code == 204
     assert not search("vector")
+
+
+def test_embedding_provider_configuration(monkeypatch):
+    sentinel = object()
+    monkeypatch.setattr(knowledge.cfg, "embedding_api_key", "")
+    monkeypatch.setattr(knowledge.cfg, "embedding_base_url", "")
+    monkeypatch.setattr(knowledge, "provider", lambda timeout: sentinel)
+    assert knowledge.embedding_provider(7) is sentinel
+    monkeypatch.setattr(knowledge.cfg, "embedding_api_key", "test-key")
+    with pytest.raises(ValueError, match="Set both"):
+        knowledge.embedding_provider(7)
+    monkeypatch.setattr(knowledge.cfg, "embedding_api_key", "")
+    monkeypatch.setattr(knowledge.cfg, "embedding_base_url", "https://example.com/v1")
+    with pytest.raises(ValueError, match="Set both"):
+        knowledge.embedding_provider(7)
+    monkeypatch.setattr(knowledge.cfg, "embedding_api_key", "test-key")
+    captured = {}
+    monkeypatch.setattr(knowledge, "OpenAI", lambda **kwargs: captured.update(kwargs))
+    knowledge.embedding_provider(7)
+    assert captured == {
+        "api_key": "test-key",
+        "base_url": "https://example.com/v1",
+        "timeout": 7,
+        "max_retries": 0,
+    }

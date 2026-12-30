@@ -77,7 +77,9 @@ Set `CHROMIUM_PATH` to use a system Chromium executable. Set `APP_URL` to change
 
 ## Check a local chat and embedding setup
 
-The root `.env` stays on your machine. Keep it out of Git and do not send its contents to anyone. The current API reads one OpenAI-compatible endpoint (`OPENAI_BASE_URL`) and one key (`OPENAI_API_KEY`) for both models. Use `MODEL` for the chat model and `EMBEDDING_MODEL` for the embedding model. Match `DIMENSIONS` to the embedding output. Two unrelated API keys or endpoints require separate client configuration in the application. Settings with other names are ignored.
+The root `.env` stays on your machine. Keep it out of Git and do not send its contents to anyone. Configure chat with `OPENAI_BASE_URL`, `OPENAI_API_KEY` and `MODEL`. For a separate OpenAI-compatible embedding service, set both `EMBEDDING_BASE_URL` and `EMBEDDING_API_KEY`. Leave both blank to reuse the chat client settings. Set `EMBEDDING_MODEL` and match `DIMENSIONS` to its output.
+
+The default limits allow 1,600 completion tokens for tool selection (`SELECTION_TOKENS`) and 6,144 for the structured report (`REPORT_TOKENS`). These include any internal tokens counted by the provider. Each chat call has up to `CHAT_TIMEOUT` seconds (45 by default), within the 120-second investigation deadline. Increasing limits may increase costs and reduce how many calls fit in the overall token budget. Check the timeline and report limitations for truncation, timeout or validation failures. A partial report can also mean that the evidence was insufficient. Upload synthetic logs and a relevant runbook before testing retrieval.
 
 Run from the checkout containing your local configuration. This first command checks settings without making a model request. A demo instance intentionally skips the checks and exits with code 2.
 

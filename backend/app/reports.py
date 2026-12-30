@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from .db import cfg
 
-PROMPT_VERSION = "1.1"
+PROMPT_VERSION = "1.2"
 
 
 class Claim(BaseModel):
@@ -207,7 +207,7 @@ def synthesize(incident, evidence, mode, metrics, timeout):
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": data},
         ],
-        max_completion_tokens=1600,
+        max_completion_tokens=cfg.report_tokens,
     )
     usage(response, metrics)
     return validate(Report.model_validate(response.choices[0].message.parsed), evidence)
