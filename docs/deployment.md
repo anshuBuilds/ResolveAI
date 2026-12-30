@@ -74,3 +74,23 @@ Set `CHROMIUM_PATH` to use a system Chromium executable. Set `APP_URL` to change
 - Use TLS, secure cookies, same-origin routing, a strict proxy upload limit and per-client request limiting. Keep the API and PostgreSQL ports private. Disable proxy buffering for SSE.
 - Use one application instance with one Uvicorn process. Take and restore-test backups before schema changes. Retain the prior image for compatible rollback. Verify `/ready`, registration policy, ownership and one synthetic investigation before routing traffic.
 - Monitor 5xx responses, queued job age, partial reports, provider timeouts and usage. Move recovery to leases and a durable worker before scaling replicas. Define deletion, consent and audit policies before processing real data.
+
+## Check a local chat and embedding setup
+
+The root `.env` stays on your machine. Keep it out of Git and do not send its contents to anyone. The current API reads one OpenAI-compatible endpoint (`OPENAI_BASE_URL`) and one key (`OPENAI_API_KEY`) for both models. Use `MODEL` for the chat model and `EMBEDDING_MODEL` for the embedding model. Match `DIMENSIONS` to the embedding output. Two unrelated API keys or endpoints require separate client configuration in the application. Settings with other names are ignored.
+
+Run from the checkout containing your local configuration. This first command checks settings without making a model request. A demo instance intentionally skips the checks and exits with code 2.
+
+```sh
+docker compose run --rm --no-deps --build api python -m app.check_models
+```
+
+For an opt-in contract check, set `MODE=live` and verify your endpoint and provider pricing first. The next command can incur charges. It uses a synthetic timeout and sends at most one embedding request and two chat requests. It uses no project data and writes no reports. It is separate from the budgeted evaluation suite.
+
+```sh
+docker compose run --rm --no-deps api python -m app.check_models --live
+```
+
+A passing check requires a finite, nonzero vector of the expected width, a recognized tool call with valid arguments, and a schema-valid report citing the supplied log. The model may decline to call a tool on a particular attempt. Inspect failures by stage. HTTP 401 or 403 suggests credentials or permissions, 404 suggests the endpoint or model ID, and 429 indicates rate or quota limits. For 400 or 422 check support for explicit embedding dimensions, function calling, parallel_tool_calls and strict JSON Schema output. A successful check confirms compatibility on this example only.
+
+The one-off container reads the latest environment. To apply changed settings to the running service, use `docker compose up -d --force-recreate api web`. Reindex existing documents in a separate project when switching from demo vectors to a trained encoder.
